@@ -15,8 +15,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('parent_id')->constrained('parents')->cascadeOnDelete();
             $table->foreignId('child_id')->constrained('children')->cascadeOnDelete();
-            $table->foreignId('status_id')->constrained('enrollment_statuses')->cascadeOnDelete()->default(1);
-            $table->string('application_number');
+            $table->foreignId('status_id')->default(1)->constrained('enrollment_statuses')->cascadeOnDelete();
+            $table->string('application_number')->unique();
             $table->string('relationship');
             $table->timestamps();
         });
