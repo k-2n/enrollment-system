@@ -17,6 +17,25 @@ class Child extends Model
 
     protected $updated_at = false;
 
+    public function getFullNameAttribute()
+    {
+        $fullName = "{$this->first_name} ";
+
+        if ($this->middle_name) {
+            $fullName .= "{$this->middle_name} ";
+        }
+
+        if ($this->last_name) {
+            $fullName .= "{$this->last_name}";
+        }
+
+        if ($this->suffix) {
+            $fullName .= " {$this->suffix}";
+        }
+
+        return $fullName;
+    }
+
     public function enrollment()
     {
         return $this->hasOne(Enrollment::class);
@@ -25,10 +44,10 @@ class Child extends Model
     public function parent()
     {
         return $this->belongsToMany(
-            ParentModel::class,       // The related model
-            'enrollments',      // The pivot table name
-            'child_id',        // Foreign key on pivot table for Parent
-            'parent_id'          // Foreign key on pivot table for Child
+            ParentModel::class,      
+            'enrollments',      
+            'child_id',        
+            'parent_id'          
         );
     }
 
