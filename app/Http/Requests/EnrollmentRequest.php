@@ -32,7 +32,6 @@ class EnrollmentRequest extends FormRequest
             'child.last_name' => 'required|string|max:255',
             'child.suffix' => 'nullable|string|max:255',
             'child.birthdate' => 'required|date',
-
             'child.relationship' => 'required|string|max:255',
         ];
     }

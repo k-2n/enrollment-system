@@ -2,16 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\EnrollmentsExport;
 use App\Models\Enrollment;
-use App\Models\EnrollmentStatus;
-use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Maatwebsite\Excel\Facades\Excel;
 
 class EnrollmentController extends Controller
 {
     public function index()
     {
         $enrollments = Enrollment::with(['child', 'parent', 'status'])
-            ->latest()
+            ->latest('created_at')
             ->paginate(10);
 
         // Transform the data to match the frontend
@@ -21,14 +22,14 @@ class EnrollmentController extends Controller
                 'application_number' => $enrollment->application_number,
                 'child' => [
                     'full_name' => $enrollment->child->full_name,
-                    'date_of_birth' => $enrollment->child->birthdate,
+                    'date_of_birth' => Carbon::parse($enrollment->child->birthdate)->format('M j, Y'),
                 ],
                 'parent' => [
                     'full_name' => $enrollment->parent->full_name,
                     'contact_number' => $enrollment->parent->contact_number,
                     'email' => $enrollment->parent->email,
-                    'relationship' => $enrollment->relationship,
                 ],
+                'relationship' => $enrollment->relationship,
                 'status' => $enrollment->status->name,
                 'created_at' => $enrollment->created_at,
                 'updated_at' => $enrollment->updated_at,
@@ -70,5 +71,10 @@ class EnrollmentController extends Controller
         return response()->json([
             'message' => 'Enrollment rejected successfully',
         ]);
+    }
+
+    public function export()
+    {
+        return Excel::download(new EnrollmentsExport, 'enrollments_' . now()->format('Y-m-d') . '.xlsx');
     }
 }
