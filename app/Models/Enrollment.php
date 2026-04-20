@@ -28,4 +28,16 @@ class Enrollment extends Model
     {
         return $this->hasOne(EnrollmentStatus::class, 'id', 'status_id');
     }
+
+    public function updateStatus(string $status)
+    {
+        $statusId = EnrollmentStatus::where('name', $status)->first()->id;
+
+        if ($statusId === null) {
+            throw new \Exception('Invalid status: ' . $status);
+        }
+
+        $this->status_id = $statusId;
+        $this->save();
+    }
 }
